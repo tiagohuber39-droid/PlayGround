@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Reino de Alborada</title>
+  <style>
+    :root{--ink:#2b241b;--parchment:#d9c18b;--gold:#d4aa54;--red:#8f3b2e}
+    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#17150f;color:#f6edd8;font-family:Georgia,'Times New Roman',serif}
+    #game{display:block;width:100%;height:100%;image-rendering:auto}
+    #hud{position:fixed;inset:0;pointer-events:none}.pointer{pointer-events:auto}
+    .topbar{position:absolute;top:16px;left:16px;display:flex;gap:10px;align-items:center}
+    .panel{background:linear-gradient(135deg,rgba(45,38,28,.94),rgba(24,20,15,.94));border:2px solid #a98a55;border-radius:6px;box-shadow:0 4px 18px #0008,inset 0 0 18px #0005}
+    #profile{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px}.portrait{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,#e5c79a 0 16%,#9b6c43 17% 29%,#6b3d27 30% 48%,#b6ad91 49%)}
+    .name{font-size:15px;font-weight:bold}.level{font-size:11px;color:#c9b98e;margin-top:3px}.bar{width:150px;height:8px;border:1px solid #111;border-radius:8px;margin-top:5px;background:#242018}.health{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,#b83d32,#d65c46)}
+    #coins{padding:10px 14px;font-weight:bold;color:#efd28c}.coin{display:inline-block;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe99a,#bf8b29 55%,#71501d);border:1px solid #efc66d;margin-right:6px;vertical-align:-2px}
+    #map{position:absolute;right:16px;top:16px;width:150px;height:150px;border:3px solid #a98a55;border-radius:50%;overflow:hidden;box-shadow:0 5px 20px #0008;background:#7b8663}
+    #map canvas{width:100%;height:100%}.map-title{position:absolute;bottom:-25px;width:100%;text-align:center;font-size:11px;color:#d9c18b;text-shadow:0 2px 3px #000}
+    #prompt{position:absolute;left:50%;bottom:115px;transform:translateX(-50%);padding:10px 18px;display:none;font-size:15px;text-align:center;white-space:nowrap}.key{display:inline-grid;place-items:center;width:22px;height:22px;margin:0 5px;border:1px solid #b79a61;border-radius:4px;background:#5d503a;color:#fff5d6;font-weight:bold}
+    #shop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 24px));max-height:min(580px,calc(100% - 30px));display:none;overflow:hidden}.shop-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #9d8151;background:linear-gradient(90deg,#50392a,#2b2520)}
+    .shop-head h2{margin:0;font-size:20px;color:#ead6a2}.close{width:34px;height:34px;border:1px solid #9d8151;border-radius:50%;background:#4b3d2b;color:#eddfb9;font-size:18px;cursor:pointer}
+    #items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}.item{min-height:112px;border:1px solid #806944;border-radius:5px;background:linear-gradient(145deg,rgba(222,199,145,.12),rgba(20,18,14,.35));padding:10px;cursor:pointer;transition:.15s}.item:hover{transform:translateY(-2px);border-color:#dbc178;background:rgba(191,157,93,.18)}
+    .item-icon{font-size:34px;height:43px;text-align:center}.item-name{font-size:14px;font-weight:bold;text-align:center}.item-desc{font-size:11px;color:#bfb38f;text-align:center;margin:3px 0}.item-price{margin-top:7px;text-align:center;color:#edc75d;font-weight:bold;font-size:13px}
+    #toast{position:absolute;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);padding:9px 14px;opacity:0;transition:.25s;background:#2c251b;border:1px solid #a68a54;border-radius:5px}.toast-on{opacity:1!important;transform:translateX(-50%) translateY(0)!important}
+    #mobile{display:none}.stick{position:absolute;left:18px;bottom:20px;width:116px;height:116px;border:2px solid #d2bd823f;border-radius:50%;background:#1f1d174a}.stick:after{content:'●';position:absolute;left:38px;top:25px;font-size:38px;color:#e6d5a2a8}
+    #actionBtn{position:absolute;right:20px;bottom:35px;width:76px;height:76px;border:2px solid #d2bd82;border-radius:50%;background:#60472eaa;color:#fff2c7;font-family:Georgia;font-size:17px;font-weight:bold}
+    @media(max-width:700px){#map{width:108px;height:108px}.topbar{top:8px;left:8px}.portrait{width:38px;height:38px}.bar{width:100px}#profile{padding:6px}#coins{padding:8px}.level{display:none}#items{grid-template-columns:repeat(2,1fr)}#shop{max-height:calc(100% - 20px)}#mobile{display:block}.stick{width:100px;height:100px}.stick:after{left:32px}#prompt{bottom:145px}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div class="topbar"><div id="profile" class="panel"><div class="portrait"></div><div><div class="name">Sir Aldric</div><div class="level">GUARDIÁN · NV. 7</div><div class="bar"><div id="health" class="health"></div></div></div></div><div id="coins" class="panel"><span class="coin"></span><span id="coinCount">75</span></div></div>
+    <div id="map"><canvas id="mapCanvas" width="150" height="150"></canvas><div class="map-title">ALBORADA</div></div>
+    <div id="prompt" class="panel"><span id="promptText">Hablar</span><span class="key">E</span></div>
+    <div id="shop" class="panel"><div class="shop-head"><h2 id="shopTitle">Mercado</h2><button id="close" class="close">×</button></div><div id="items"></div></div>
+    <div id="toast"></div>
+    <div id="mobile"><div id="stick" class="stick"></div><button id="actionBtn" class="pointer">INTER.</button></div>
+  </div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const mapCanvas=document.getElementById('mapCanvas'),mctx=mapCanvas.getContext('2d');
+let W,H,dpr=1,coins=75,shopOpen=false,near=null;
+const world={w:1800,h:1300};
+const player={x:900,y:720,r:16,speed:210,dir:'down',step:0};
+const keys={};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const rand=(a,b)=>a+Math.random()*(b-a);
+const trees=[];for(let i=0;i<150;i++){let x=rand(20,1780),y=rand(20,1280);if((x>560&&x<1240&&y>520&&y<950)||(x>520&&x<1280&&y>250&&y<500))continue;trees.push({x,y,s:rand(.8,1.35),type:Math.random()>.25?'oak':'pine'})}
+const fences=[];for(let i=0;i<15;i++){fences.push({x:580+i*42,y:1100});fences.push({x:580+i*42,y:1142})}
+const buildings=[
+ {x:590,y:330,w:280,h:190,name:'Taberna “El Jabalí”',kind:'taberna',color:'#7b5034',doorX:730,doorY:520},
+ {x:1050,y:330,w:240,h:190,name:'Forja de Haldor',kind:'forja',color:'#706052',doorX:1170,doorY:520},
+ {x:590,y:760,w:240,h:210,name:'Armería Real',kind:'armas',color:'#8b7354',doorX:710,doorY:970},
+ {x:1060,y:760,w:280,h:210,name:'Mercado de Aldea',kind:'mercado',color:'#8a6042',doorX:1200,doorY:970},
+ {x:1350,y:565,w:210,h:165,name:'Casa del Herrero',kind:'casa',color:'#7d6a50',doorX:1455,doorY:730},
+ {x:340,y:565,w:210,h:165,name:'Casa de Linde',kind:'casa',color:'#766249',doorX:445,doorY:730}
+];
+const npcs=[
+ {x:730,y:570,r:11,color:'#7a3e24',name:'Gorret, tabernero',kind:'taberna',dir:1},
+ {x:1170,y:570,r:11,color:'#4d4b48',name:'Haldor, herrero',kind:'forja',dir:-1},
+ {x:710,y:1018,r:11,color:'#5d6e58',name:'Maela, armera',kind:'armas',dir:-1},
+ {x:1200,y:1018,r:11,color:'#a17c3d',name:'Orren, mercader',kind:'mercado',dir:1},
+ {x:460,y:815,r:10,color:'#8060a0',name:'Clara, aldeana',kind:'npc',dir:1},
+ {x:1340,y:690,r:10,color:'#6e7541',name:'Edrik, guardia',kind:'npc',dir:-1}
+];
+const catalogs={
+ taberna:[['Estofado','🥘','Restaura salud','12'],['Cerveza rubia','🍺','Mejora el ánimo','8'],['Hidromiel','🍯','Bebida noble','14']],
+ forja:[['Espada corta','🗡️','Daño +4','35'],['Martillo','🔨','Daño +6','42'],['Ballesta','🏹','Ataque a distancia','48']],
+ armas:[['Casco de hierro','⛑️','Defensa +3','26'],['Coraza','🛡️','Defensa +8','55'],['Guanteletes','🧤','Protección ligera','18']],
+ mercado:[['Pan campesino','🥖','Restaura energía','5'],['Manzana','🍎','Snack fresco','3'],['Paquete de provisiones','🎒','Ración completa','20']]
+};
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function road(){rect(0,0,world.w,world.h,'#71805a');
+ // dirt roads
+ ctx.fillStyle='#9b8060';ctx.beginPath();ctx.moveTo(0,700);ctx.bezierCurveTo(400,660,650,790,900,710);ctx.bezierCurveTo(1150,630,1450,720,1800,680);ctx.lineTo(1800,760);ctx.bezierCurveTo(1450,790,1150,720,900,790);ctx.bezierCurveTo(650,870,400,735,0,775);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(900,0);ctx.bezierCurveTo(860,280,950,470,900,650);ctx.bezierCurveTo(850,900,930,1050,880,1300);ctx.lineTo(970,1300);ctx.bezierCurveTo(1020,1050,940,900,990,650);ctx.bezierCurveTo(1040,470,950,280,990,0);ctx.closePath();ctx.fill();
+ // stone paving plaza
+ ctx.fillStyle='#78766a';ctx.beginPath();ctx.ellipse(900,700,310,210,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#626158';ctx.lineWidth=2;for(let r=50;r<300;r+=50){ctx.beginPath();ctx.ellipse(900,700,r,r*.68,0,0,Math.PI*2);ctx.stroke()}
+ // grass specks
+ ctx.fillStyle='#647751';for(let i=0;i<650;i++){let x=(i*137)%1800,y=(i*73)%1300;if(Math.abs(x-900)>350||Math.abs(y-700)>250){ctx.fillRect(x,y,3,7)}}
+}
+function drawTree(t){ctx.save();ctx.translate(t.x,t.y);ctx.scale(t.s,t.s);ctx.fillStyle='#4a3525';ctx.fillRect(-4,-2,8,18);ctx.fillStyle=t.type==='pine'?'#31513a':'#415d32';if(t.type==='pine'){ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(-16,4);ctx.lineTo(16,4);ctx.fill()}else{ctx.beginPath();ctx.arc(0,-8,16,0,7);ctx.arc(-10,0,12,0,7);ctx.arc(10,0,13,0,7);ctx.fill();ctx.fillStyle='#496738';ctx.beginPath();ctx.arc(-5,-12,10,0,7);ctx.fill()}ctx.restore()}
+function drawBuilding(b){ctx.save();ctx.translate(b.x,b.y);
+ ctx.fillStyle='#4a3b2e';ctx.fillRect(-12,0,b.w+24,18);ctx.fillStyle=b.color;ctx.fillRect(0,18,b.w,b.h-18);ctx.fillStyle='#b09a70';ctx.fillRect(10,30,b.w-20,24);
+ ctx.fillStyle='#423728';ctx.beginPath();ctx.moveTo(-20,18);ctx.lineTo(b.w/2,-25);ctx.lineTo(b.w+20,18);ctx.closePath();ctx.fill();ctx.fillStyle='#665038';ctx.beginPath();ctx.moveTo(-10,18);ctx.lineTo(b.w/2,-16);ctx.lineTo(b.w+10,18);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#3b3024';ctx.fillRect(b.w/2-35,b.h-65,70,65);ctx.fillStyle='#231f1a';ctx.fillRect(b.w/2-25,b.h-58,50,58);
+ ctx.fillStyle='#806d4c';for(let x=18;x<b.w;x+=48){ctx.fillRect(x,62,30,38);ctx.fillStyle='#b49c63';ctx.fillRect(x+5,67,20,28);ctx.fillStyle='#806d4c'}
+ ctx.fillStyle='#ddd1a4';ctx.font='bold 15px Georgia';ctx.textAlign='center';ctx.fillText(b.name,b.w/2,12);ctx.restore()
+}
+function drawNpc(n){ctx.save();ctx.translate(n.x,n.y);ctx.fillStyle='#31261d';ctx.beginPath();ctx.moveTo(-10,10);ctx.lineTo(-14,24);ctx.lineTo(14,24);ctx.lineTo(10,10);ctx.fill();ctx.fillStyle=n.color;ctx.beginPath();ctx.ellipse(0,5,10,13,0,0,7);ctx.fill();ctx.fillStyle='#d2b18a';ctx.beginPath();ctx.arc(0,-7,7,0,7);ctx.fill();ctx.fillStyle='#3a2c20';ctx.fillRect(-7,-14,14,5);ctx.restore()}
+function drawPlayer(){ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#2f2a21';ctx.beginPath();ctx.ellipse(0,14,13,5,0,0,7);ctx.fill();ctx.fillStyle='#6a5b43';ctx.fillRect(-9,-2,18,18);ctx.fillStyle='#3d5d79';ctx.fillRect(-11,5,22,11);ctx.fillStyle='#d1ad7c';ctx.beginPath();ctx.arc(0,-10,9,0,7);ctx.fill();ctx.fillStyle='#60412d';ctx.fillRect(-9,-17,18,6);ctx.fillStyle='#c7b58c';ctx.fillRect(-12,-1,4,12);ctx.fillRect(8,-1,4,12);ctx.restore()}
+function camera(){return{x:Math.max(0,Math.min(world.w-W,player.x-W/2)),y:Math.max(0,Math.min(world.h-H,player.y-H/2))}}
+function update(dt){if(shopOpen)return;let dx=0,dy=0;if(keys.ArrowLeft||keys.KeyA)dx--;if(keys.ArrowRight||keys.KeyD)dx++;if(keys.ArrowUp||keys.KeyW)dy--;if(keys.ArrowDown||keys.KeyS)dy++;if(dx&&dy){dx*=.707;dy*=.707}player.x+=dx*player.speed*dt;player.y+=dy*player.speed*dt;player.x=Math.max(25,Math.min(world.w-25,player.x));player.y=Math.max(25,Math.min(world.h-25,player.y));if(dx||dy){player.step+=dt*10;if(dx>0)player.dir='right';else if(dx<0)player.dir='left';else if(dy>0)player.dir='down';else player.dir='up'}
+ // collide buildings simply
+ for(const b of buildings){if(player.x>b.x-20&&player.x<b.x+b.w+20&&player.y>b.y-10&&player.y<b.y+b.h+10){if(dx>0)player.x=b.x-21;if(dx<0)player.x=b.x+b.w+21;if(dy>0)player.y=b.y-11;if(dy<0)player.y=b.y+b.h+11}}
+ near=null;let best=55;for(const n of npcs){let d=Math.hypot(n.x-player.x,n.y-player.y);if(d<best){near=n;best=d}}if(near){let prompt=document.getElementById('prompt');prompt.style.display='block';prompt.querySelector('#promptText').textContent=near.kind==='npc'?'Hablar con '+near.name.split(',')[0]: 'Entrar / comprar en '+near.name.split(',')[0]}else document.getElementById('prompt').style.display='none'}
+function render(){update(.016);road();let cam=camera();ctx.save();ctx.translate(-cam.x,-cam.y);for(const t of trees.sort((a,b)=>a.y-b.y))if(t.x>cam.x-30&&t.x<cam.x+W+30&&t.y>cam.y-30&&t.y<cam.y+H+30)drawTree(t);for(const b of buildings)drawBuilding(b);for(const f of fences){ctx.fillStyle='#4d3524';ctx.fillRect(f.x,f.y,38,7);ctx.fillStyle='#705039';ctx.fillRect(f.x,f.y-10,5,24)}npcs.forEach(drawNpc);drawPlayer();ctx.restore();drawMap(cam)}
+function drawMap(cam){mctx.clearRect(0,0,150,150);mctx.fillStyle='#687a55';mctx.fillRect(0,0,150,150);mctx.fillStyle='#9c8061';mctx.fillRect(69,0,12,150);mctx.fillRect(0,77,150,10);mctx.fillStyle='#77756b';mctx.beginPath();mctx.arc(75,75,25,0,7);mctx.fill();mctx.fillStyle='#5b4b37';for(const b of buildings)mctx.fillRect(b.x/12,b.y/12,b.w/12,b.h/12);mctx.fillStyle='#fff1a4';mctx.beginPath();mctx.arc(player.x/12,player.y/12,4,0,7);mctx.fill();mctx.strokeStyle='#ede2bd';mctx.strokeRect(cam.x/12,cam.y/12,W/12,H/12)}
+function loop(){render();requestAnimationFrame(loop)}loop();
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='Escape')closeShop()});addEventListener('keyup',e=>keys[e.code]=false);
+function interact(){if(shopOpen){closeShop();return}if(!near)return;if(near.kind==='npc'){toast('“Las calles están tranquilas hoy...”');return}openShop(near.kind,near.name)}
+function openShop(kind,title){shopOpen=true;document.getElementById('shop').style.display='block';document.getElementById('shopTitle').textContent=title;let el=document.getElementById('items');el.innerHTML='';catalogs[kind].forEach((it,i)=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<div class="item-icon">${it[1]}</div><div class="item-name">${it[0]}</div><div class="item-desc">${it[2]}</div><div class="item-price"><span class="coin"></span>${it[3]}</div>`;d.onclick=()=>buy(kind,i);el.appendChild(d)})}
+function buy(kind,i){let it=catalogs[kind][i],price=+it[3];if(coins<price){toast('No tienes suficientes monedas');return}coins-=price;document.getElementById('coinCount').textContent=coins;if(it[2].includes('Defensa')||it[2].includes('Protección'))document.getElementById('health').style.width='100%';toast('Compraste: '+it[0])}
+function closeShop(){shopOpen=false;document.getElementById('shop').style.display='none'}document.getElementById('close').onclick=closeShop;document.getElementById('actionBtn').onclick=interact;
+let toastTimer;function toast(text){let el=document.getElementById('toast');el.textContent=text;el.classList.add('toast-on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('toast-on'),1800)}
+// touch joystick
+const stick=document.getElementById('stick');let joy=false,jid=null;function joyMove(e){if(!joy)return;let t=[...e.touches].find(x=>x.identifier===jid)||e.touches[0];if(!t)return;let r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=t.clientX-cx,dy=t.clientY-cy,l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;if(l<18){dx=0;dy=0}keys.KeyA=keys.ArrowLeft=dx<-.35;keys.KeyD=keys.ArrowRight=dx>.35;keys.KeyW=keys.ArrowUp=dy<-.35;keys.KeyS=keys.ArrowDown=dy>.35}
+stick.addEventListener('touchstart',e=>{e.preventDefault();joy=true;jid=e.changedTouches[0].identifier;joyMove(e)},{passive:false});stick.addEventListener('touchmove',joyMove,{passive:false});function endJoy(){joy=false;jid=null;['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].forEach(k=>keys[k]=false)}stick.addEventListener('touchend',endJoy);stick.addEventListener('touchcancel',endJoy);
+</script>
+</body>
+</html>
