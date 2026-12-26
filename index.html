@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Ralof — Reino de las Dos Espadas</title>
+<style>
+*{box-sizing:border-box}html,body,#game{width:100%;height:100%;margin:0;overflow:hidden}body{background:#a9b0a1;font-family:Georgia,'Times New Roman',serif;color:#f7edcf}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:24px;top:18px;text-shadow:0 2px 6px #000}.brand h1{font-size:28px;margin:0;letter-spacing:3px}.brand small{font-size:10px;letter-spacing:5px;color:#e8d99c}
+#minimap{position:absolute;right:18px;top:18px;width:150px;height:150px;border:2px solid #bba66d;border-radius:50%;background:rgba(35,48,39,.72);box-shadow:0 4px 18px #0008;overflow:hidden}.map-road{position:absolute;width:180px;height:40px;left:-15px;top:58px;border-top:9px solid #c2a66f;transform:rotate(-20deg)}.map-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#79d9ff}.map-dot.red{background:#e24d47}.map-dot.blue{background:#4da0e3}.map-player{position:absolute;left:72px;top:72px;width:10px;height:10px;background:white;border:2px solid #222;transform:rotate(45deg);z-index:3}
+#wallet{position:absolute;right:22px;top:178px;padding:10px 14px;background:rgba(25,29,25,.82);border-left:3px solid #d7b34b;font-size:14px}.coin{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px}.gold{background:#e8c34f}.silver{background:#bfc4c3}.copper{background:#bb7041}
+#quest{position:absolute;left:24px;top:92px;width:270px;padding:12px 14px;background:rgba(25,29,25,.74);border-left:3px solid #d7b34b;font-size:13px}.quest-title{color:#d7c17b;font-size:11px;letter-spacing:2px;text-transform:uppercase}.quest-name{font-size:16px;margin:5px 0}
+#interact{position:absolute;left:50%;bottom:18%;transform:translateX(-50%) scale(.9);opacity:0;padding:9px 15px;background:rgba(18,20,18,.88);border:1px solid #d0b777;border-radius:3px;transition:.15s}#interact.show{opacity:1;transform:translateX(-50%) scale(1)}
+#dialog{position:absolute;left:50%;bottom:24px;transform:translateX(-50%) translateY(130%);width:min(760px,calc(100% - 30px));background:rgba(20,23,21,.94);border:1px solid #806f49;box-shadow:0 12px 40px #000a;pointer-events:auto;transition:.25s}.dialog-head{height:4px;background:linear-gradient(90deg,#b67d34,#d5bf80,#527c9a)}#dialog.open{transform:translateX(-50%) translateY(0)}.dialog-inner{padding:16px 20px}.npc-name{color:#dabd78;font-size:13px;letter-spacing:2px}.dialog-text{font-size:18px;margin:8px 0 14px}.dialog-options{display:flex;flex-wrap:wrap;gap:8px}.dialog-options button{pointer-events:auto;border:1px solid #7d704f;background:#34362f;color:#f4e7c1;padding:9px 12px;font-family:inherit;cursor:pointer}.dialog-options button:hover{background:#686044}
+#shop{position:absolute;right:24px;bottom:24px;width:min(380px,calc(100% - 48px));padding:15px;background:rgba(20,23,21,.96);border:1px solid #806f49;pointer-events:auto;transform:translateX(120%);transition:.25s}#shop.open{transform:translateX(0)}#shop h2{margin:0 0 12px;font-size:20px;color:#dfc887}.goods{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.good{border:1px solid #595947;background:#30332d;padding:10px;cursor:pointer}.good:hover{border-color:#d0b777}.good b{display:block;font-size:14px}.price{color:#cfc4a1;font-size:12px;margin-top:5px}
+#joystick{display:none;position:absolute;left:25px;bottom:28px;width:112px;height:112px;border-radius:50%;background:rgba(30,35,31,.38);border:2px solid rgba(238,222,176,.45);pointer-events:auto}#stick{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:rgba(225,211,174,.72);border:2px solid #fff5}#run{display:none;position:absolute;right:28px;bottom:38px;width:76px;height:76px;border-radius:50%;background:rgba(116,53,42,.72);border:2px solid rgba(255,220,175,.6);color:white;font-family:inherit;pointer-events:auto}#action{display:none;position:absolute;right:115px;bottom:40px;width:70px;height:70px;border-radius:50%;background:rgba(48,69,54,.75);border:2px solid rgba(220,230,200,.6);color:white;font-family:inherit;pointer-events:auto}
+@media(max-width:800px),(pointer:coarse){#joystick,#run,#action{display:block}.brand h1{font-size:19px}.brand{left:14px;top:10px}.brand small{display:none}#quest{left:12px;top:55px;width:210px;font-size:11px}#minimap{width:112px;height:112px;right:10px;top:10px}.map-player{left:51px;top:51px}#wallet{right:11px;top:132px;font-size:12px}#dialog{bottom:8px}.dialog-inner{padding:12px}.dialog-text{font-size:15px}.goods{grid-template-columns:1fr 1fr}#shop{bottom:8px;right:8px;width:min(360px,calc(100% - 16px))}}
+</style>
+</head>
+<body><div id="game"></div><div id="hud">
+<div class="brand"><h1>RALOF</h1><small>REINO DE DOS ESPADAS</small></div>
+<div id="quest"><div class="quest-title">Misión activa</div><div class="quest-name">La paz del mercado</div><div id="questText">Habla con los comerciantes de la plaza</div></div>
+<div id="minimap"><div class="map-road"></div><div class="map-player" id="mapPlayer"></div><div class="map-dot" style="left:38px;top:43px"></div><div class="map-dot red" style="left:106px;top:82px"></div><div class="map-dot blue" style="left:62px;top:112px"></div></div>
+<div id="wallet">Oro <span id="gold">8</span><i class="coin gold"></i> Plata <span id="silver">12</span><i class="coin silver"></i> Cobre <span id="copper">20</span><i class="coin copper"></i></div>
+<div id="interact">E — Hablar</div>
+<div id="dialog"><div class="dialog-head"></div><div class="dialog-inner"><div class="npc-name" id="npcName"></div><div class="dialog-text" id="dialogText"></div><div class="dialog-options" id="dialogOptions"></div></div></div>
+<div id="shop"><h2 id="shopName">Tienda</h2><div class="goods" id="goods"></div><button id="closeShop" style="margin-top:10px;padding:6px 10px">Cerrar</button></div>
+<div id="joystick"><div id="stick"></div></div><button id="run">CORRER</button><button id="action">E</button>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const game=document.getElementById('game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x91a8aa);scene.fog=new THREE.Fog(0x91a8aa,55,115);
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;game.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x506044,2));const sun=new THREE.DirectionalLight(0xffe7b3,3);sun.position.set(-35,45,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;scene.add(sun);
+const mat=(c,r=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x6f8052));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m}
+function cyl(rt,rb,h,c,x,y,z,n=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m}
+// lake
+const lake=new THREE.Mesh(new THREE.CircleGeometry(20,32),new THREE.MeshStandardMaterial({color:0x477d82,roughness:.22,metalness:.12,transparent:true,opacity:.92}));lake.rotation.x=-Math.PI/2;lake.position.set(-45,.08,-35);lake.receiveShadow=true;scene.add(lake);
+// stone bridge
+const bridge=new THREE.Group();bridge.position.set(-14,0,-35);scene.add(bridge);for(let i=-5;i<=5;i++){let b=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.4+i*.02,10),mat(0x77766b));b.position.set(i*4.8,2.8+Math.cos(i/5*Math.PI)*1.7,0);b.castShadow=b.receiveShadow=true;bridge.add(b)}for(let z of [-5.5,5.5]){box(54,.7,.7,0x77766b,-14,4.6,-35+z)}
+// road and village plaza
+const road=new THREE.Mesh(new THREE.PlaneGeometry(18,145),mat(0xaaa083));road.rotation.x=-Math.PI/2;road.position.set(0,.03,0);road.receiveShadow=true;scene.add(road);
+function wallhouse(x,z,w,d,c,roof){box(w,5,d,c,x,2.5,z);let r=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,3,4),mat(roof));r.position.set(x,6.5,z);r.rotation.y=Math.PI/4;r.scale.z=d/w;r.castShadow=true;scene.add(r);box(.9,2.4,.12,0x3d2518,x,1.7,z+d/2+.07)}
+wallhouse(-20,-8,10,8,0xa69a78,0x71432d);wallhouse(20,-12,12,9,0x9a8a62,0x4d5d39);wallhouse(-24,18,11,9,0xb29c74,0x66382b);wallhouse(24,20,10,9,0x9d9270,0x4c4934);
+// market awnings
+function awning(x,z,c){box(7,.3,5,c,x,4,z);box(.25,3,.25,0x59452e,x-3,2,z-2);box(.25,3,.25,0x59452e,x+3,2,z-2)}awning(-20,2,0x8e3d32);awning(20,5,0x3d7591);awning(-18,31,0xc49a49);
+// fountain
+cyl(5,5,1,0x8a8b7d,0,0.5,30);cyl(3.7,3.7,.3,0x6e9a9b,0,1.15,30);cyl(.7,.7,4,0x77766b,0,3,30);cyl(2.2,2.2,.25,0x99b9b3,0,5,30);
+// flowers, trees
+function tree(x,z,s=1){cyl(.45*s,.75*s,3*s,0x60442c,x,1.5*s,z);for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8*s,1),mat(i%2?0x3d642f:0x4f7438));b.position.set(x+(i%3-1)*1.3*s,4*s+(i%2)*.5,z+(i%2)*1.2*s);b.castShadow=true;scene.add(b)}}
+[[-35,-15],[35,-25],[-38,15],[38,28],[-32,42],[32,-48],[12,45],[-10,-35],[44,10]].forEach(p=>tree(p[0],p[1],.75+Math.random()*.3));
+for(let i=0;i<90;i++){let x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)>10||Math.abs(z)>12){const f=new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),mat([0xe8bb58,0xded5a1,0xcaa1b9][i%3]));f.position.set(x,.18,z);scene.add(f)}}
+// stone bridge rail posts
+for(let z of [-40,-30])for(let i=-3;i<=3;i++)cyl(.16,.16,.9,0x77766b,-14+i*7,4.1,z);
+// signs and lanterns
+for(let z of [-24,12,34]){cyl(.12,.12,4,0x4b3826,9,2,z);cyl(.45,.45,.8,0x816f39,9,4.3,z);const glow=new THREE.PointLight(0xffc86a,1.2,12);glow.position.set(9,4,z);scene.add(glow)}
+// characters
+function person(name,x,z,shirt,head=0xd7b48a,guard=false){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.5,4,8),mat(shirt));body.position.y=1.55;body.castShadow=true;g.add(body);const h=new THREE.Mesh(new THREE.SphereGeometry(.48,12,8),mat(head));h.position.y=3.05;h.castShadow=true;g.add(h);const hair=new THREE.Mesh(new THREE.SphereGeometry(.51,10,6,0,Math.PI*2,0,Math.PI/2),mat(0x4b3828));hair.position.y=3.2;g.add(hair);for(let s of [-.75,.75]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.15,1.1,3,6),mat(shirt));arm.position.set(s,1.55,0);g.add(arm)}g.position.set(x,0,z);scene.add(g);g.userData={name,baseX:x,baseZ:z,guard,interacting:false};return g}
+const ralof=person('Ralof',0,42,0x5d4b32,0xd6ad86);ralof.scale.set(1.05,1.05,1.05);ralof.userData.baseZ=42;
+const npcs=[person('Mara — Mercadera',-20,-2,0x8e3d32),person('Torben — Armero',20,1,0x3d7591),person('Elin — Herbolaria',-18,27,0x74925e),person('Ulfric — Guardia tormenta',-8,12,0x477fae,true),person('Hadvar — Guardia imperial',10,16,0xaa4640,true),person('Bryn — Campesino',28,-30,0x8a744f),person('Svana — Aldeana',-30,38,0x947a61)];
+// animals
+function animal(type,x,z){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.35,1.1,4,8),mat(type==='caballo'?0x684832:0xe6e0ca));body.rotation.z=Math.PI/2;body.position.y=.8;g.add(body);const h=new THREE.Mesh(new THREE.SphereGeometry(type==='caballo'?.38:.32,10,7),mat(type==='caballo'?0x684832:0xe6e0ca));h.position.set(.85,.95,0);g.add(h);for(let x2 of [-.4,.4])for(let z2 of [-.25,.25]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.55,3,5),mat(type==='caballo'?0x4a3325:0xc5bea9));leg.position.set(x2,.35,z2);g.add(leg)}g.position.set(x,0,z);scene.add(g);return g}
+const animals=[animal('oveja',-12,20),animal('oveja',-15,22),animal('caballo',34,-20),animal('caballo',37,-17)];
+// controls
+let keys={},touchMove={x:0,y:0},running=false,near=null,mode='walk';const dialog=document.getElementById('dialog'),shop=document.getElementById('shop');
+addEventListener('keydown',e=>{keys[e.key.toLower]=true;if(e.key.toLower==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLower]=false);
+const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let joyId=null;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});joy.addEventListener('pointerup',()=>{joyId=null;touchMove.x=touchMove.y=0;stick.style.transform='translate(0,0)'});
+function joyMove(e){const r=joy.getBoundingRect(),cx=r.left+r.width/2,cy=r.top+r.width/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=36;if(l>m){dx*=m/l;dy*=m/l}touchMove.x=dx/m;touchMove.y=dy/m;stick.style.transform=`translate(${dx}px,${dy}px)`}
+const runBtn=document.getElementById('run');runBtn.addEventListener('pointerdown',()=>running=true);runBtn.addEventListener('pointerup',()=>running=false);runBtn.addEventListener('pointerleave',()=>running=false);document.getElementById('action').addEventListener('click',interact);
+function isOpenShop(){return shop.classList.contains('open')}
+function closeAll(){dialog.classList.remove('open');shop.classList.remove('open')}
+function interact(){if(isOpenShop()){shop.classList.remove('open');return}if(dialog.classList.contains('open')){dialog.classList.remove('open');return}if(near){showNPC(near)}}
+const inventory={};const wallet={gold:8,silver:12,copper:20};
+function showNPC(n){const g=n.group.name,npc=n.group.userData;document.getElementById('npcName').textContent=npc.guard?(npc.name+' · '+(npc.name.includes('Ulfric')?'Cuervos de Tormenta':'Legión Imperial')):npc.name+' · Aldeano';let text='';if(npc.guard)text=npc.name.includes('Ulfric')?'Protegemos las antiguas leyes de Cada Dae: nadie pase sin permiso.':'El Imperio mantiene el orden. Ralof, recuerda que nuestras rutas están vigiladas.';else if(npc.name.includes('Mara'))text='Bienvenido, Ralof. Tengo carne ahumada, pan y especias frescas.';else if(npc.name.includes('Torben'))text='Armas de buena hoja y prendas dignas de un guardia.';else if(npc.name.includes('Elin'))text='Las flores y raíces de esta tierra curan muchas heridas.';else text='La plaza está tranquila hoy. Los comerciantes esperan a los viajeros.';document.getElementById('dialogText').text=text;
+const opts=document.getElementById('dialogOptions');opts.innerHTML='';if(npc.name.includes('Mara')||npc.name.includes('Torben')||npc.name.includes('Elin')){let b=document.createElement('button');b.textContent='Abrir tienda';b.onclick=()=>openShop(npc.name);opts.appendChild(b)}let b=document.createElement('button');b.textContent='Gesto cordial';b.onclick=()=>{document.getElementById('dialogText').text='—Que los caminos te sean favorables, Ralof.'};opts.appendChild(b);let c=document.createElement('button');c.textContent='Cerrar';c.onclick=()=>dialog.classList.remove('open');opts.appendChild(c);dialog.classList.add('open')}
+const inventories={
+'Mara':[['Pan de centeno',1,'copper'],['Estofado',4,'silver'],['Queso de montaña',7,'copper']],
+'Torben':[['Capa azul',3,'silver'],['Capa imperial',5,'silver'],['Daga corta',1,'gold']],
+'Elin':[['Flor azul',1,'copper'],['Poción roja',6,'copper'],['Amuleto de plata',2,'silver']]
+};
+function openShop(name){dialog.classList.remove('open');const key=Object.keys(inventories).find(k=>name.includes(k));const goods=inventories[key];document.getElementById('shopName').textContent='Tienda de '+(key==='Mara'?'comida':key==='Torben'?'ropa y armas':'plantas');const list=document.getElementById('goods');list.innerHTML='';for(const [n,p,c] of goods){const d=document.createElement('div');d.className='good';d.innerHTML=`<b>${n}</b><div class="price">${p} <i class="coin ${c}"></i> ${c==='gold'?'oro':c==='silver'?'plata':'cobre'}</div>`;d.onclick=()=>buy(n,p,c);list.appendChild(d)}shop.classList.add('open')}
+function buy(n,p,c){if(wallet[c]>=p){wallet[c]-=p;inventory[n]=(inventory[n]||0)+1;document.getElementById(c).textContent=wallet[c];document.getElementById('questText').textContent='Compra realizada: '+n}else{document.getElementById('shopName').textContent='No tienes suficiente '+(c==='gold'?'oro':c==='silver'?'plata':'cobre')}}
+ document.getElementById('closeShop').onclick=()=>shop.classList.remove('open');
+// third-person camera and movement
+let target=new THREE.Vector3(),yaw=0,clock=new THREE.Clock();camera.position.set(0,11,58);
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);let ax=touchMove.x,ay=-touchMove.y;if(keys.a)ax-=1;if(keys.d)ax+=1;if(keys.w)ay-=1;if(keys.s)ay+=1;const len=Math.hypot(ax,ay);if(len>.1&&!isOpenShop()){ax/=len;ay/=len;const speed=(running||keys.shift?9:5)*dt;ralof.position.x+=ax*speed;ralof.position.z+=ay*speed;ralof.position.x=THREE.MathUtils.clamp(ralof.position.x,-65,65);ralof.position.z=THREE.MathUtils.clamp(ralof.position.z,-62,58);yaw=Math.atan2(ax,ay);ralof.rotation.y=yaw}
+// idle / wandering characters
+npcs.forEach((n,i)=>{n.position.x=n.userData.baseX+Math.sin(performance.now()/2200+i)*.22;n.position.z=n.userData.baseZ+Math.cos(performance.now()/2600+i)*.16;n.rotation.y=Math.sin(performance.now()/3000+i)*.6});animals.forEach((a,i)=>{a.position.x+=Math.sin(performance.now()/1800+i)*dt*.08});
+near=null;let nearDist=4;if(!dialog.classList.contains('open')&&!shop.classList.contains('open')){for(const n of [...npcs]){const d=n.position.distanceTo(ralof.position);if(d<nearDist){near={group:n};nearDist=d}}}document.getElementById('interact').classList.toggle('show',!!near);document.getElementById('interact').innerHTML=near?'E — Hablar con '+near.group.userData.name.split(' — ')[0]:'';
+const cp=ralof.position.clone();camera.position.lerp(new THREE.Vector3(cp.x-Math.sin(yaw)*12,cp.y+9,cp.z-Math.cos(yaw)*12),.08);target.lerp(cp.clone().add(new THREE.Vector3(0,2.5,0)),.12);camera.lookAt(target);
+document.getElementById('mapPlayer').style.transform=`translate(${ralof.position.x*.55}px,${ralof.position.z*.55}px) rotate(45deg)`;renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
